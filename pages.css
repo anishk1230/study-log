@@ -1,0 +1,185 @@
+/* ============================================================
+   pages.css  —  Calendar, Analytics, and Targets page styles
+   ============================================================ */
+
+/* ---- Calendar grid ---- */
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.cal-day-name {
+  font-size: 0.65rem; color: var(--text3);
+  text-align: center; padding: 4px;
+}
+.cal-day {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 1px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.1s;
+}
+.cal-day.empty    { background: transparent; cursor: default; }
+.cal-day.no-data  { background: var(--surface2); color: var(--text3); }
+.cal-day.no-data:hover { border: 1px solid var(--border2); }
+.cal-day.today    { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cal-day.has-data { color: #fff; font-weight: 500; }
+.cal-day.low { background: #3b82f6 !important; }
+.cal-day.mid      { background: #a855f7; }
+.cal-day.high { background: #00ea1c !important; }
+.cal-day.max      { background: #00ea1c; color: #000; font-weight: 800; }
+.cal-hours        { font-size: 0.55rem; opacity: 0.8; }
+
+/* Calendar legend */
+.cal-legend {
+  display: flex; gap: 12px; margin-top: 1rem; flex-wrap: wrap;
+}
+.leg-item {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.7rem; color: var(--text3);
+}
+.leg-swatch { width: 12px; height: 12px; border-radius: 2px; }
+.leg-item:nth-child(2) .leg-swatch { background: #3b82f6; }
+.leg-item:nth-child(3) .leg-swatch { background: #a855f7; }
+.leg-item:nth-child(4) .leg-swatch { background: #00ea1c; }
+
+/* ---- Heatmap strip ---- */
+.streak-row { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 0.75rem; }
+.streak-day {
+  width: 28px; height: 28px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.6rem; color: var(--text3);
+  cursor: default; transition: transform 0.1s;
+}
+.streak-day:hover { transform: scale(1.15); }
+.streak-day.s0 { background: var(--surface2); }
+.streak-day.s1 { background: #3b82f6 !important; } /* Blue */
+.streak-day.s2 { background: #a855f7 !important; } /* Purple */
+.streak-day.s3 { background: #00ea1c !important; } /* Green */
+.streak-day.s4 { background: var(--accent); color: #fff; font-weight: 600; }
+.heatmap-note { margin-top: 0.75rem; font-size: 0.7rem; color: var(--text3); }
+
+/* ---- Analytics — performance circles ---- */
+.perf-circle {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+  font-size: 1.2rem; font-weight: 600;
+  margin: 0 auto 0.75rem;
+}
+.perf-circle.great { background: rgba(61,214,140,0.15); color: var(--green); border: 2px solid var(--green2); }
+.perf-circle.good2 { background: rgba(79,158,255,0.15); color: var(--accent); border: 2px solid rgba(79,158,255,0.3); }
+.perf-circle.avg   { background: rgba(255,179,71,0.15);  color: var(--amber); border: 2px solid var(--amber2); }
+.perf-circle.poor  { background: rgba(255,107,107,0.15); color: var(--red);   border: 2px solid rgba(255,107,107,0.3); }
+
+/* ---- AI Coach page ---- */
+.ai-feature-card      { display: flex; flex-direction: column; gap: 1rem; }
+.ai-card-header       { display: flex; align-items: center; gap: .85rem; }
+.ai-card-icon         { font-size: 1.75rem; line-height: 1; }
+.ai-card-title        { font-size: .95rem; font-weight: 500; }
+.ai-card-sub          { font-size: .75rem; color: var(--text3); margin-top: 2px; }
+
+.ai-output {
+  flex: 1;
+  background: var(--surface2);
+  border-radius: var(--radius2);
+  padding: 1rem;
+  font-size: .82rem;
+  line-height: 1.65;
+  color: var(--text2);
+  min-height: 110px;
+  white-space: pre-wrap;
+  overflow-y: auto;
+  max-height: 260px;
+}
+.ai-placeholder { color: var(--text3); font-style: italic; }
+
+.ai-btn {
+  background: linear-gradient(135deg, #4f9eff 0%, #a78bfa 100%);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius2);
+  padding: 10px 20px;
+  font-family: inherit;
+  font-size: .875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .2s;
+  align-self: flex-start;
+}
+.ai-btn:hover   { opacity: .88; transform: translateY(-1px); }
+.ai-btn:active  { transform: translateY(0); }
+.ai-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+/* Typing animation */
+@keyframes aiTyping {
+  0%   { opacity: .3; }
+  50%  { opacity: 1; }
+  100% { opacity: .3; }
+}
+.ai-thinking {
+  color: var(--accent);
+  animation: aiTyping 1.2s ease-in-out infinite;
+  font-style: italic;
+}
+
+/* Reward meters */
+.reward-meter {
+  background: var(--surface2);
+  border-radius: var(--radius2);
+  padding: 1rem;
+  text-align: center;
+}
+.reward-icon { font-size: 1.6rem; margin-bottom: .4rem; }
+.reward-name { font-size: .72rem; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: .06em; margin-bottom: .5rem; }
+.reward-val  { font-size: 1.4rem; font-weight: 300; color: var(--text); margin-bottom: .6rem; }
+.reward-bar-wrap { background: var(--surface3); border-radius: 4px; height: 5px; overflow: hidden; }
+.reward-bar {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--purple));
+  width: 0;
+  transition: width .8s ease;
+}
+
+/* Badges */
+.badges-row   { display: flex; flex-wrap: wrap; gap: .75rem; }
+.badge-chip   {
+  display: flex; align-items: center; gap: .5rem;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 30px; padding: 6px 14px;
+  font-size: .78rem;
+}
+.badge-chip.earned  { border-color: var(--amber); background: rgba(255,179,71,.1); }
+.badge-chip.locked  { opacity: .4; }
+.badge-emoji { font-size: 1rem; }
+.badge-label { color: var(--text2); }
+.badge-chip.earned .badge-label { color: var(--amber); font-weight: 500; }
+
+/* ---- Calendar Grid & Legend Colors ---- */
+/* 1-3 Hours - Blue */
+.cal-day.low, .leg-item:nth-child(2) .leg-swatch { 
+  background: #3b82f6 !important; 
+  color: #fff !important; 
+}
+
+/* 3-6 Hours - Purple */
+.cal-day.mid, .leg-item:nth-child(3) .leg-swatch { 
+  background: #a855f7 !important; 
+  color: #fff !important; 
+}
+
+/* 6h+ Hours - Neon Green */
+.cal-day.high, .leg-item:nth-child(4) .leg-swatch { 
+  background: #00ea1c !important; 
+  color: #000 !important; 
+}
+
+/* Ensure heatmap days have no glow */
+.streak-day {
+  box-shadow: none !important;
+  border: none !important;
+}

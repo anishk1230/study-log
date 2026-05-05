@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyLog — Track Your Learning</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js?v=103"></script>
+
+  <!-- Our stylesheets -->
+  <link rel="stylesheet" href="css/base.css?v=4" />
+  <link rel="stylesheet" href="css/timer.css?v=4" />
+  <link rel="stylesheet" href="css/pages.css?v=4" />
+  <style>
+    /* AI nav button special glow */
+    .nav-btn[onclick*="'ai'"] { background: linear-gradient(135deg,rgba(79,158,255,.15),rgba(167,139,250,.15)); border-color: rgba(167,139,250,.4); color: var(--accent2); }
+    .nav-btn[onclick*="'ai'"]:hover { background: linear-gradient(135deg,rgba(79,158,255,.25),rgba(167,139,250,.25)); }
+    .nav-btn[onclick*="'ai'"].active { background: linear-gradient(135deg,#4f9eff,#a78bfa); border-color: transparent; color:#fff; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <div class="logo">Study<span>Log</span></div>
+
+    <nav class="header-nav">
+      <button class="nav-btn active" onclick="showPage('timer', this)">Timer</button>
+      <button class="nav-btn" onclick="showPage('log', this)">Log</button>
+      <button class="nav-btn" onclick="showPage('calendar', this)">Calendar</button>
+      <button class="nav-btn" onclick="showPage('analytics', this)">Analytics</button>
+      <button class="nav-btn" onclick="showPage('targets', this)">Targets</button>
+      <button class="nav-btn" onclick="showPage('ai', this)">✦ AI Coach</button>
+    </nav>
+
+    <div class="header-timer">
+      <div class="ht-dot" id="htdot"></div>
+      <span class="ht-text" id="httext">00:00:00</span>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ========== PAGE: TIMER ========== -->
+    <div class="page active" id="page-timer">
+
+      <div class="timer-hero">
+
+        <!-- Left: Clock face -->
+        <div class="timer-left">
+          <div class="ring-wrap">
+            <svg class="ring-svg" width="180" height="180" viewBox="0 0 180 180">
+              <circle class="ring-bg" cx="90" cy="90" r="76"/>
+              <circle class="ring-fill" id="ringFill" cx="90" cy="90" r="76"
+                      stroke-dasharray="477.5" stroke-dashoffset="477.5"/>
+            </svg>
+            <div class="ring-text">
+              <div class="ring-pct" id="ringPct">0%</div>
+              <div class="ring-label">daily goal</div>
+            </div>
+          </div>
+
+          <div class="timer-display" id="timerDisplay">00:00:00</div>
+          <div class="timer-status" id="timerStatus">Ready to study</div>
+
+          <div class="pomo-row" id="pomoDots"></div>
+          <div class="pomo-label" id="pomoLabel">0 sessions today</div>
+
+          <div class="timer-controls">
+            <button class="btn-t btn-start" id="btnStart" onclick="timerAction()">&#9654; Start</button>
+            <button class="btn-t btn-stop"  id="btnStop"  onclick="stopTimer()"   style="display:none;">&#9632; Stop &amp; Save</button>
+            <button class="btn-t btn-reset" id="btnReset" onclick="resetTimer()" style="display:none;">&#8635; Reset</button>
+          </div>
+        </div>
+
+        <!-- Right: Setup + today's sessions list -->
+        <div class="timer-right">
+          <div class="setup-title">Session Setup</div>
+
+          <div class="form-group">
+            <label>Subject / Topic</label>
+            <input type="text" id="timerSubject" placeholder="e.g. Mathematics, Chemistry...">
+          </div>
+
+          <div class="form-group">
+            <label>Timer Mode</label>
+            <select id="timerMode" onchange="modeChanged()">
+              <option value="free">Free study (no limit)</option>
+              <option value="pomo">Pomodoro (25 min focus)</option>
+              <option value="custom">Custom duration</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="customDurGroup" style="display:none;">
+            <label>Target duration (minutes)</label>
+            <input type="number" id="customDur" min="1" max="480" value="60">
+          </div>
+
+          <div class="sessions-divider"></div>
+
+          <div class="sessions-header">
+            <div class="sessions-title">Today's Sessions</div>
+            <div class="sessions-total" id="todayTotal">0h 0m total</div>
+          </div>
+
+          <div id="sessionsList">
+            <div class="empty-state">
+              <div class="empty-icon">&#9201;</div>
+              <div class="empty-text">No sessions yet today</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /timer-hero -->
+
+      <!-- Quick stats row -->
+      <div class="grid-4">
+        <div class="card card-sm">
+          <div class="card-title">Today</div>
+          <div class="card-value accent" id="st-today">0h 0m</div>
+          <div class="card-sub"        id="st-today-sub">0 sessions</div>
+        </div>
+        <div class="card card-sm">
+          <div class="card-title">This Week</div>
+          <div class="card-value green" id="st-week">0h</div>
+          <div class="card-sub"        id="st-week-sub">0 of 7 days</div>
+        </div>
+        <div class="card card-sm">
+          <div class="card-title">This Month</div>
+          <div class="card-value amber" id="st-month">0h</div>
+          <div class="card-sub"        id="st-month-sub">0 days</div>
+        </div>
+        <div class="card card-sm">
+          <div class="card-title">Streak</div>
+          <div class="card-value purple" id="st-streak">0</div>
+          <div class="card-sub">consecutive days</div>
+        </div>
+      </div>
+
+    </div><!-- /page-timer -->
+
+
+    <!-- ========== PAGE: LOG ========== -->
+    <div class="page" id="page-log">
+
+      <div class="page-header">
+        <div class="section-title">Study Log</div>
+        <div class="section-sub">Manual entry or review all sessions</div>
+      </div>
+
+      <div class="log-form mb2">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="logDate">
+        </div>
+        <div class="form-group">
+          <label>Hours Studied</label>
+          <input type="number" id="logHours" min="0" max="24" step="0.5" placeholder="e.g. 3.5">
+        </div>
+        <div class="form-group">
+          <label>Subject / Notes</label>
+          <input type="text" id="logNote" placeholder="e.g. Mathematics...">
+        </div>
+        <div class="form-group">
+          <label>&nbsp;</label>
+          <button class="btn-primary" onclick="addEntry()">+ Add Entry</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <div class="section-title" style="font-size:1rem;">All Entries</div>
+          <div class="entry-count" id="entryCount">0 entries</div>
+        </div>
+        <div id="logTableWrap">
+          <div class="empty-state">
+            <div class="empty-icon">&#128218;</div>
+            <div class="empty-text">No entries yet. Use the timer or add manually above!</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-log -->
+
+
+    <!-- ========== PAGE: CALENDAR ========== -->
+    <div class="page" id="page-calendar">
+
+      <div class="page-header spread">
+        <div>
+          <div class="section-title">Study Calendar</div>
+          <div class="section-sub">Visual overview of your study days</div>
+        </div>
+        <div class="month-nav">
+          <button onclick="prevMonth()">&#8249;</button>
+          <div class="month-label" id="calMonthLabel">—</div>
+          <button onclick="nextMonth()">&#8250;</button>
+        </div>
+      </div>
+
+      <div class="grid-2 mb2">
+        <div class="card">
+          <div id="calendarGrid"></div>
+          <div class="cal-legend">
+            <div class="leg-item"><div class="leg-swatch" style="background:var(--surface2);border:1px solid var(--border2);"></div>No entry</div>
+            <div class="leg-item"><div class="leg-swatch" style="background:rgba(79,158,255,0.25);"></div>1–3h</div>
+            <div class="leg-item"><div class="leg-swatch" style="background:rgba(79,158,255,0.5);"></div>3–6h</div>
+            <div class="leg-item"><div class="leg-swatch" style="background:var(--accent);"></div>6h+</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Month Summary</div>
+          <div id="calMonthStats"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title mb1">Last 30 Days — Activity Heatmap</div>
+        <div class="streak-row" id="heatmapRow"></div>
+        <div class="heatmap-note">Each cell = 1 day. Darker = more hours studied.</div>
+      </div>
+
+    </div><!-- /page-calendar -->
+
+
+    <!-- ========== PAGE: ANALYTICS ========== -->
+    <div class="page" id="page-analytics">
+
+      <div class="page-header spread">
+        <div>
+          <div class="section-title">Performance Analytics</div>
+          <div class="section-sub">Deep insights into your study patterns</div>
+        </div>
+        <div class="month-nav">
+          <button onclick="prevMonthA()">&#8249;</button>
+          <div class="month-label" id="anaMonthLabel">—</div>
+          <button onclick="nextMonthA()">&#8250;</button>
+        </div>
+      </div>
+
+      <div class="grid-3 mb2" id="perfCards"></div>
+
+      <div class="grid-2 mb2">
+        <div class="card">
+          <div class="card-title mb1">Daily Hours — This Month</div>
+          <div class="chart-wrap"><canvas id="dailyChart" role="img" aria-label="Daily hours chart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title mb1">Weekly Comparison</div>
+          <div class="chart-wrap"><canvas id="weeklyChart" role="img" aria-label="Weekly hours chart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb2">
+        <div class="card">
+          <div class="card-title mb1">Day of Week Pattern</div>
+          <div class="chart-wrap short"><canvas id="dowChart" role="img" aria-label="Day of week pattern"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title mb1">Insights &amp; Recommendations</div>
+          <div id="insightsList"></div>
+        </div>
+      </div>
+
+    </div><!-- /page-analytics -->
+
+
+    <!-- ========== PAGE: TARGETS ========== -->
+    <div class="page" id="page-targets">
+
+      <div class="page-header">
+        <div class="section-title">Targets &amp; Goals</div>
+        <div class="section-sub">Set daily, weekly, and monthly study goals</div>
+      </div>
+
+      <div class="grid-2 mb2">
+        <div class="card">
+          <div class="card-section-title">Set Your Targets</div>
+          <div class="form-group"><label>Daily Target (hours)</label><input type="number" id="tgtDaily" min="0.5" max="20" step="0.5"></div>
+          <div class="form-group"><label>Weekly Target (hours)</label><input type="number" id="tgtWeekly" min="1" max="100" step="1"></div>
+          <div class="form-group" style="margin-bottom:1.25rem;"><label>Monthly Target (hours)</label><input type="number" id="tgtMonthly" min="1" max="500" step="5"></div>
+          <button class="btn-primary" onclick="saveTargets()">Save Targets</button>
+        </div>
+        <div class="card">
+          <div class="card-section-title">Current Progress</div>
+          <div id="targetProgress"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-section-title">Smart Recommendations</div>
+        <div id="smartRecs"></div>
+      </div>
+
+    </div><!-- /page-targets -->
+
+
+    <!-- ========== PAGE: AI COACH ========== -->
+    <div class="page" id="page-ai">
+
+      <div class="page-header">
+        <div class="section-title">✦ AI Study Coach</div>
+        <div class="section-sub">Personalized insights, predictions, schedule & rewards — powered by AI</div>
+      </div>
+
+      <!-- API Key setup -->
+
+
+      <!-- 4 AI feature cards -->
+      <div class="grid-2 mb2">
+
+        <!-- 1. AI Coach Chat -->
+        <div class="card ai-feature-card">
+          <div class="ai-card-header">
+            <div class="ai-card-icon">🎓</div>
+            <div>
+              <div class="ai-card-title">Study Coach</div>
+              <div class="ai-card-sub">Personalized tips based on your data</div>
+            </div>
+          </div>
+          <div id="coachOutput" class="ai-output">
+            <div class="ai-placeholder">Click "Ask Coach" to get personalised advice based on your study history.</div>
+          </div>
+          <button class="ai-btn" onclick="runCoach()">
+            <span id="coachBtnTxt">✦ Ask Coach</span>
+          </button>
+        </div>
+
+        <!-- 2. Predict today's hours -->
+        <div class="card ai-feature-card">
+          <div class="ai-card-header">
+            <div class="ai-card-icon">🔮</div>
+            <div>
+              <div class="ai-card-title">Today's Prediction</div>
+              <div class="ai-card-sub">AI predicts how many hours you'll study today</div>
+            </div>
+          </div>
+          <div id="predictOutput" class="ai-output">
+            <div class="ai-placeholder">Click "Predict" to see today's forecast based on your patterns.</div>
+          </div>
+          <button class="ai-btn" onclick="runPredict()">
+            <span id="predictBtnTxt">✦ Predict Today</span>
+          </button>
+        </div>
+
+        <!-- 3. Weekly schedule -->
+        <div class="card ai-feature-card">
+          <div class="ai-card-header">
+            <div class="ai-card-icon">📅</div>
+            <div>
+              <div class="ai-card-title">Weekly Schedule</div>
+              <div class="ai-card-sub">AI-generated study plan for the week</div>
+            </div>
+          </div>
+          <div id="scheduleOutput" class="ai-output">
+            <div class="ai-placeholder">Click "Generate" to get a personalised weekly schedule.</div>
+          </div>
+          <button class="ai-btn" onclick="runSchedule()">
+            <span id="scheduleBtnTxt">✦ Generate Schedule</span>
+          </button>
+        </div>
+
+        <!-- 4. Burnout detector -->
+        <div class="card ai-feature-card">
+          <div class="ai-card-header">
+            <div class="ai-card-icon">🔥</div>
+            <div>
+              <div class="ai-card-title">Burnout Risk</div>
+              <div class="ai-card-sub">Detects signs of overwork or burnout</div>
+            </div>
+          </div>
+          <div id="burnoutOutput" class="ai-output">
+            <div class="ai-placeholder">Click "Check" to analyse your burnout risk level.</div>
+          </div>
+          <button class="ai-btn" onclick="runBurnout()">
+            <span id="burnoutBtnTxt">✦ Check Burnout Risk</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- REWARDS SECTION -->
+      <div class="card mb2">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem;">
+          <div>
+            <div class="section-title" style="font-size:1.1rem;">🏆 Reward System</div>
+            <div class="section-sub">AI calculates your earned free time based on study performance</div>
+          </div>
+          <button class="ai-btn" style="margin:0;" onclick="runRewards()">
+            <span id="rewardBtnTxt">✦ Calculate My Rewards</span>
+          </button>
+        </div>
+
+        <!-- Reward meters -->
+        <div class="grid-4 mb2" id="rewardMeters">
+          <div class="reward-meter">
+            <div class="reward-icon">📱</div>
+            <div class="reward-name">Phone Time</div>
+            <div class="reward-val" id="rw-phone">—</div>
+            <div class="reward-bar-wrap"><div class="reward-bar" id="rb-phone"></div></div>
+          </div>
+          <div class="reward-meter">
+            <div class="reward-icon">🎬</div>
+            <div class="reward-name">Series / Movies</div>
+            <div class="reward-val" id="rw-series">—</div>
+            <div class="reward-bar-wrap"><div class="reward-bar" id="rb-series"></div></div>
+          </div>
+          <div class="reward-meter">
+            <div class="reward-icon">🎮</div>
+            <div class="reward-name">Gaming</div>
+            <div class="reward-val" id="rw-gaming">—</div>
+            <div class="reward-bar-wrap"><div class="reward-bar" id="rb-gaming"></div></div>
+          </div>
+          <div class="reward-meter">
+            <div class="reward-icon">📲</div>
+            <div class="reward-name">Social Media</div>
+            <div class="reward-val" id="rw-social">—</div>
+            <div class="reward-bar-wrap"><div class="reward-bar" id="rb-social"></div></div>
+          </div>
+        </div>
+
+        <div id="rewardExplain" class="ai-output" style="min-height:60px;">
+          <div class="ai-placeholder">Hit "Calculate My Rewards" to see what free time you've earned today.</div>
+        </div>
+      </div>
+
+      <!-- Reward history / badges -->
+      <div class="card">
+        <div style="font-size:.95rem;font-weight:500;margin-bottom:1rem;">🎖 Achievement Badges</div>
+        <div id="badges" class="badges-row"></div>
+      </div>
+
+    </div><!-- /page-ai -->
+
+  </main>
+
+
+  <!-- ========== SAVE SESSION MODAL ========== -->
+  <div class="modal-overlay" id="saveOverlay">
+    <div class="modal">
+      <h3>Save Study Session?</h3>
+      <div class="modal-info" id="saveInfo"></div>
+      <div class="form-group">
+        <label>Subject / Notes</label>
+        <input type="text" id="saveNote" placeholder="What did you study?">
+      </div>
+      <div class="modal-btns">
+        <button class="btn-primary" onclick="confirmSave()">Save Session</button>
+        <button class="btn-t btn-reset" style="flex:1;" onclick="discardSession()">Discard</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+
+  <!-- ===== SCRIPTS (order matters) ===== -->
+  <script src="js/storage.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/log.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/targets.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

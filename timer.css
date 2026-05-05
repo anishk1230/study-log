@@ -1,0 +1,148 @@
+/* ============================================================
+   timer.css  —  Everything specific to the Timer page
+   ============================================================ */
+
+/* ---- Hero layout ---- */
+.timer-hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2.5rem 2rem;
+  margin-bottom: 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+/* ---- Left column: ring + clock ---- */
+.timer-left { text-align: center; }
+
+/* SVG progress ring */
+.ring-wrap {
+  position: relative;
+  width: 180px; height: 180px;
+  margin: 0 auto 1.25rem;
+}
+.ring-svg    { transform: rotate(-90deg); }
+.ring-bg     { fill: none; stroke: var(--surface2); stroke-width: 10; }
+.ring-fill   {
+  fill: none; stroke: var(--green); stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.8s ease, stroke 0.3s;
+}
+.ring-fill.paused { stroke: var(--amber); }
+
+.ring-text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.ring-pct   { font-size: 1.6rem; font-weight: 500; color: var(--text); }
+.ring-label { font-size: 0.65rem; color: var(--text3); margin-top: 2px; }
+
+/* Big clock display */
+.timer-display {
+  font-family: 'DM Serif Display', serif;
+  font-size: 4.5rem;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s;
+}
+.timer-display.running { color: var(--green); }
+.timer-display.paused  { color: var(--amber); }
+
+.timer-status {
+  font-size: 0.75rem;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 1.25rem;
+}
+
+/* Pomodoro session dots */
+.pomo-row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+.pomo-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  transition: all 0.4s;
+}
+.pomo-dot.done { background: var(--green); border-color: var(--green); }
+
+.pomo-label { font-size: 0.7rem; color: var(--text3); margin-bottom: 1rem; }
+
+/* Control buttons */
+.timer-controls { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
+
+.btn-t {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 11px 22px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+}
+.btn-start { background: var(--green); color: #0d1117; }
+.btn-start:hover { background: #5fe8a8; transform: translateY(-1px); }
+
+.btn-pause { background: var(--amber); color: #0d1117; }
+.btn-pause:hover { background: #ffc96e; }
+
+.btn-stop {
+  background: var(--surface2);
+  color: var(--red);
+  border: 1px solid rgba(255,107,107,0.3);
+}
+.btn-stop:hover { background: rgba(255,107,107,0.12); }
+
+.btn-reset {
+  background: var(--surface2);
+  color: var(--text3);
+  border: 1px solid var(--border2);
+}
+.btn-reset:hover { color: var(--text2); }
+
+/* ---- Right column: setup + sessions ---- */
+.timer-right {}
+.setup-title  { font-size: 0.95rem; font-weight: 500; margin-bottom: 1rem; }
+
+.sessions-divider { border-top: 1px solid var(--border); margin: 1.25rem 0; }
+.sessions-header  { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+.sessions-title   { font-size: 0.85rem; font-weight: 500; color: var(--text); }
+.sessions-total   { font-size: 0.75rem; color: var(--text3); }
+
+.session-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: var(--radius2);
+  background: var(--surface2);
+  margin-bottom: 6px;
+}
+.session-time { font-size: 0.82rem; color: var(--text); font-weight: 500; }
+.session-note { font-size: 0.72rem; color: var(--text3); margin-top: 2px; }
+.session-dur  { font-size: 0.85rem; color: var(--green); font-weight: 600; }
+
+/* ---- Responsive ---- */
+@media (max-width: 900px) {
+  .timer-hero { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .timer-display { font-size: 3rem; }
+}
+
